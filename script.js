@@ -232,3 +232,9 @@ btnToutSupprimer.addEventListener('click', function () {
 document.addEventListener('DOMContentLoaded', function () {
   chargerTaches();
 });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js');
+  });
+}
