@@ -10,18 +10,18 @@
   <div class="container">
     <h1>Ma to-do list</h1>
 
-    <form id="form-todo">
+    <form id="form-todo" class="form-todo" novalidate>
       <input
         type="text"
         id="input-tache"
         placeholder="Une nouvelle tâche..."
         autocomplete="off"
-        required
+        aria-label="Nouvelle tâche"
       >
       <button type="submit" id="btn-ajouter">Ajouter</button>
     </form>
 
-    <p id="message-erreur" class="message-erreur"></p>
+    <p id="message-erreur" class="message-erreur" role="alert"></p>
 
     <button id="btn-tout-supprimer" type="button">Tout supprimer</button>
 

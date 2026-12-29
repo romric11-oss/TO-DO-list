@@ -16,11 +16,15 @@ const messageErreur = document.getElementById('message-erreur');
 const btnToutSupprimer = document.getElementById('btn-tout-supprimer');
 
 // Fonction pour afficher/masquer un message d'erreur temporaire
+// (le minuteur est mémorisé pour qu'un ancien message n'efface pas le nouveau)
+let minuteur;
+
 function afficherErreur(texte) {
+  clearTimeout(minuteur);
   messageErreur.textContent = texte;
   messageErreur.classList.add('visible');
 
-  setTimeout(function () {
+  minuteur = setTimeout(function () {
     messageErreur.classList.remove('visible');
     messageErreur.textContent = '';
   }, 3000);
@@ -49,14 +53,19 @@ function activerEdition(spanTexte) {
   input.type = 'text';
   input.value = texteActuel;
   input.className = 'input-edition';
-  input.style.flex = '1';
 
   // Remplacer le span par l'input
   spanTexte.parentNode.replaceChild(input, spanTexte);
   input.focus();
 
+  // Évite de valider deux fois (Entrée puis blur)
+  let termine = false;
+
   // Fonction pour valider la modification
   function validerModification() {
+    if (termine) return;
+    termine = true;
+
     const nouveauTexte = input.value.trim();
 
     // Recréer le span avec le nouveau texte (ou garder l'ancien si vide)
@@ -76,9 +85,13 @@ function activerEdition(spanTexte) {
     sauvegarder(); // Étape 8 : sauvegarder après modification
   }
 
-  // Valider sur Entrée
+  // Entrée : valider. Échap : annuler (on remet l'ancien texte puis on valide)
   input.addEventListener('keydown', function (evenement) {
     if (evenement.key === 'Enter') {
+      validerModification();
+    }
+    if (evenement.key === 'Escape') {
+      input.value = texteActuel;
       validerModification();
     }
   });
@@ -172,7 +185,7 @@ form.addEventListener('submit', function (evenement) {
 
   const texte = inputTache.value.trim();
 
-  // Étape 10 : champ vide — afficher une erreur visuelle au lieu d'un simple console.log
+  // Étape 10 : champ vide — afficher une erreur visuelle
   if (texte === '') {
     afficherErreur('Veuillez écrire une tâche avant d’ajouter.');
     inputTache.focus();
@@ -205,12 +218,13 @@ form.addEventListener('submit', function (evenement) {
   inputTache.focus();
 });
 
-// Étape 10 : clic sur « Tout supprimer »
+// Étape 10 : clic sur « Tout supprimer » (avec confirmation)
 btnToutSupprimer.addEventListener('click', function () {
   if (listeTaches.children.length === 0) {
     afficherErreur('La liste est déjà vide.');
     return;
   }
+  if (!confirm('Supprimer toutes les tâches ?')) return;
   toutSupprimer();
 });
 
@@ -218,20 +232,3 @@ btnToutSupprimer.addEventListener('click', function () {
 document.addEventListener('DOMContentLoaded', function () {
   chargerTaches();
 });
-
-// --- Étapes 6 et 7 — Tests à copier-coller dans la console du navigateur ---
-
-// Étape 6 : test simple de localStorage (clé / valeur texte)
-// localStorage.setItem('test', 'Bonjour localStorage');
-// console.log(localStorage.getItem('test')); // "Bonjour localStorage"
-// localStorage.removeItem('test');
-
-// Étape 7 : sérialisation JSON (tableau -> texte -> tableau)
-// const taches = [
-//   { id: 1, texte: 'Acheter du pain', terminee: false },
-//   { id: 2, texte: 'Faire du sport', terminee: true }
-// ];
-// localStorage.setItem('taches-demo', JSON.stringify(taches));
-// const lues = JSON.parse(localStorage.getItem('taches-demo'));
-// console.log(lues); // tableau récupéré intact
-// localStorage.removeItem('taches-demo');
